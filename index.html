@@ -56,6 +56,21 @@ button { font: inherit; color: inherit; }
 .brand-name { font-size: 1.9rem; font-weight: 800; letter-spacing: -0.035em; line-height: 1; color: var(--brand); }
 .brand-sub { font-size: 0.8rem; color: var(--muted); font-weight: 400; }
 .mast-actions { display: flex; align-items: center; gap: 10px; }
+.mast-menu-wrap { position: relative; }
+.mast-merged { gap: 6px; }
+.mast-menu {
+    position: absolute; inset-inline-end: 0; top: calc(100% + 8px); z-index: 60;
+    min-width: 160px; padding: 6px; border-radius: 14px; background: var(--surface);
+    border: 1px solid var(--line); box-shadow: 0 12px 30px rgba(15,27,23,0.14);
+    display: grid; gap: 2px;
+}
+.mast-menu[hidden] { display: none; }
+.mast-menu button {
+    border: 0; background: transparent; text-align: start; padding: 10px 12px;
+    border-radius: 10px; font: inherit; font-size: var(--text-sm); font-weight: 600;
+    color: var(--ink); cursor: pointer;
+}
+.mast-menu button:hover { background: var(--paper); }
 .mast-link {
     display: inline-flex; align-items: center; gap: 8px;
     min-height: 40px; padding: 0 16px; border-radius: 999px;
@@ -265,8 +280,13 @@ button.sheet-cta { width: 100%; border: 0; cursor: pointer; font-family: inherit
             <span class="brand-sub">(للملابس الاونلاين)</span>
         </a>
         <div class="mast-actions">
-            <button class="mast-link mast-icon" id="ordersBtn" type="button">أوردراتي</button>
-            <button class="mast-link mast-icon" id="cartBtn" type="button">السلة<span class="cart-badge" id="cartBadge" hidden>0</span></button>
+            <div class="mast-menu-wrap">
+                <button class="mast-link mast-merged" id="cartMenuBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="cartMenu">السلة وأوردراتي<span class="cart-badge" id="cartBadge" hidden>0</span></button>
+                <div class="mast-menu" id="cartMenu" role="menu" hidden>
+                    <button type="button" role="menuitem" data-menu="cart">السلة</button>
+                    <button type="button" role="menuitem" data-menu="orders">أوردراتي</button>
+                </div>
+            </div>
             <a class="mast-link" href="https://wa.me/201019198101" target="_blank" rel="noreferrer">واتساب</a>
         </div>
     </div>
@@ -851,8 +871,25 @@ document.addEventListener("click", e => {
     if (e.target.id === "placeOrder") { placeOrder(); return; }
     if (e.target.id === "placeCart") { placeCart(); return; }
     if (e.target.id === "addToCart") { cartAdd(); return; }
-    if (e.target.id === "cartBtn") { openSheetView("cart"); return; }
-    if (e.target.id === "ordersBtn") { openSheetView("orders"); return; }
+    if (e.target.id === "cartMenuBtn") {
+        const menu = el("cartMenu");
+        const btn = el("cartMenuBtn");
+        const open = menu.hidden;
+        menu.hidden = !open;
+        btn.setAttribute("aria-expanded", String(open));
+        return;
+    }
+    const mi = e.target.closest("[data-menu]");
+    if (mi) {
+        el("cartMenu").hidden = true;
+        el("cartMenuBtn").setAttribute("aria-expanded", "false");
+        openSheetView(mi.dataset.menu === "cart" ? "cart" : "orders");
+        return;
+    }
+    if (!e.target.closest(".mast-menu-wrap")) {
+        const menu = el("cartMenu");
+        if (menu && !menu.hidden) { menu.hidden = true; el("cartMenuBtn").setAttribute("aria-expanded", "false"); }
+    }
     if (e.target.id === "myOrdersBtn") { loadMyOrders(); return; }
     const cq = e.target.closest("[data-cqty]");
     if (cq) {
@@ -908,7 +945,12 @@ document.addEventListener("change", e => {
     if (e.target.id === "cDistrict") { state.cartForm.district = e.target.value; return; }
 });
 
-document.addEventListener("keydown", e => { if (e.key === "Escape" && state.open) closeSheet(); });
+document.addEventListener("keydown", e => {
+    if (e.key !== "Escape") return;
+    const menu = el("cartMenu");
+    if (menu && !menu.hidden) { menu.hidden = true; el("cartMenuBtn").setAttribute("aria-expanded", "false"); return; }
+    if (state.open) closeSheet();
+});
 
 const masthead = el("masthead");
 addEventListener("scroll", () => { masthead.classList.toggle("is-stuck", scrollY > 8); }, { passive: true });
