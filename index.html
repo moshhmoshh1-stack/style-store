@@ -10,6 +10,22 @@
 <meta name="description" content="كل منتجات مؤشه ستايل | للملابس الاونلاين: الصور والأسعار، والطلب على واتساب 01019198101.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="canonical" href="https://moshhmoshh1-stack.github.io/style-store/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="مؤشه ستايل">
+<meta property="og:title" content="مؤشه ستايل | للملابس الاونلاين">
+<meta property="og:description" content="كل المنتجات بصورها وأسعارها، والطلب على واتساب 01019198101 — توصيل لكل محافظات مصر.">
+<meta property="og:image" content="https://angazny.fra1.cdn.digitaloceanspaces.com/imgs/XBN2491/TK4EEOXq8gupRy1ehNGEsLodUYG8Shx5aiOFRIf0.jpg">
+<meta property="og:image:alt" content="مؤشه ستايل | للملابس الاونلاين">
+<meta property="og:url" content="https://moshhmoshh1-stack.github.io/style-store/">
+<meta property="og:locale" content="ar_EG">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="مؤشه ستايل | للملابس الاونلاين">
+<meta name="twitter:description" content="كل المنتجات بصورها وأسعارها، والطلب على واتساب 01019198101.">
+<meta name="twitter:image" content="https://angazny.fra1.cdn.digitaloceanspaces.com/imgs/XBN2491/TK4EEOXq8gupRy1ehNGEsLodUYG8Shx5aiOFRIf0.jpg">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="favicon.svg">
+<link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://drive.google.com">
 <link rel="preconnect" href="https://angazny.fra1.cdn.digitaloceanspaces.com">
 <link rel="dns-prefetch" href="https://drive.google.com">
@@ -218,7 +234,7 @@ footer.site-footer { margin-top: 40px; background: var(--ink); color: var(--pape
 .sheet-actions { display: grid; gap: 10px; grid-template-columns: 1fr 1fr; }
 .gallery { display: grid; gap: 8px; }
 .gallery-main { border-radius: 16px; overflow: hidden; background: var(--paper); aspect-ratio: 3 / 4; }
-.gallery-main img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.gallery-main img { width: 100%; height: 100%; object-fit: contain; display: block; background: var(--paper); }
 .thumbs { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; }
 .thumb { flex: 0 0 62px; width: 62px; height: 78px; padding: 0; border-radius: 10px; overflow: hidden; border: 2px solid transparent; background: var(--paper); cursor: pointer; }
 .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -406,8 +422,10 @@ function categories() {
     PRODUCTS.forEach(p => counts.set(p.cat, (counts.get(p.cat) || 0) + 1));
     const wear = PRODUCTS.filter(p => WEAR.includes(p.cat)).length;
     const list = [{ value: "ملابس", label: "ملابس", count: wear }, { value: "الكل", label: "كل المنتجات", count: PRODUCTS.length }];
-    ORDER.filter(c => counts.has(c)).forEach(c => list.push({ value: c, label: c, count: counts.get(c) }));
-    [...counts.keys()].filter(c => !ORDER.includes(c)).forEach(c => list.push({ value: c, label: c, count: counts.get(c) }));
+    const big = c => (counts.get(c) || 0) >= 3;
+    ORDER.filter(c => counts.has(c) && big(c)).forEach(c => list.push({ value: c, label: c, count: counts.get(c) }));
+    [...counts.keys()].filter(c => !ORDER.includes(c) && big(c)).forEach(c => list.push({ value: c, label: c, count: counts.get(c) }));
+    if (state.cat !== "ملابس" && state.cat !== "الكل" && !list.some(x => x.value === state.cat)) state.cat = "ملابس";
     return list;
 }
 
@@ -493,6 +511,20 @@ function orderMessage(p, f) {
     return orderMessageForItems([productItem(p, f)], f);
 }
 
+function setHash(code) {
+    const hash = code ? "#/product/" + encodeURIComponent(code) : "";
+    try { history.replaceState(null, "", hash || location.pathname + location.search); } catch (err) {}
+}
+
+function openFromHash() {
+    const m = location.hash.match(/^#\/product\/(.+)$/);
+    if (!m) return false;
+    const code = decodeURIComponent(m[1]);
+    if (!byCode.has(code)) return false;
+    openSheet(code);
+    return true;
+}
+
 function openSheet(code) {
     const p = byCode.get(code);
     if (!p) return;
@@ -500,6 +532,7 @@ function openSheet(code) {
     state.view = "product";
     state.shot = 0;
     state.form = { size: "", color: "", qty: 1, name: "", phone: "", gov: "", district: "", address: "", notes: "" };
+    setHash(code);
     renderSheet();
     el("sheet").classList.add("open");
     el("sheet").setAttribute("aria-hidden", "false");
@@ -508,6 +541,7 @@ function openSheet(code) {
 }
 
 function closeSheet() {
+    if (state.view === "product") setHash("");
     state.open = null;
     el("sheet").classList.remove("open");
     el("sheet").setAttribute("aria-hidden", "true");
@@ -603,13 +637,35 @@ function renderProduct() {
         <label class="field"><span>العنوان بالتفصيل</span><input id="fAddress" value="${esc(f.address)}" autocomplete="street-address"></label>
         <label class="field"><span>ملاحظات (اختياري)</span><input id="fNotes" value="${esc(f.notes)}"></label>
         <div class="summary"><pre>${esc(message)}</pre></div>
-        ${missing.length ? `<p class="hint">كمّل ${esc(missing.join("، "))} عشان الطلب يوصل كامل.</p>` : `<p class="hint">الرسالة جاهزة، اضغط الزرار وابعت من عندك.</p>`}
+        <p class="hint" id="missingHint"${missing.length ? "" : " hidden"}>${missing.length ? `كمّل ${esc(missing.join("، "))} عشان الطلب يوصل كامل.` : ""}</p>
+        <p class="hint" id="readyHint"${missing.length ? " hidden" : ""}>الرسالة جاهزة، اضغط الزرار وابعت من عندك.</p>
         <p class="hint" id="orderNote" hidden></p>
         <div class="sheet-actions">
             <button class="sheet-cta sheet-cta-alt" id="addToCart" type="button">أضف للسلة</button>
             <button class="sheet-cta" id="placeOrder" type="button">اتمام الطلب</button>
         </div>
     `;
+}
+
+function missingFields(f) {
+    return [!f.name.trim() && "الاسم", !f.phone.trim() && "رقم التليفون", !f.gov && "المحافظة", !f.district && "المنطقة", !f.address.trim() && "العنوان"].filter(Boolean);
+}
+
+function refreshHint() {
+    const f = state.form;
+    if (!f) return;
+    const miss = el("missingHint"), ready = el("readyHint");
+    if (!miss) return;
+    const missing = missingFields(f);
+    if (missing.length) {
+        miss.hidden = false;
+        miss.textContent = `كمّل ${missing.join("، ")} عشان الطلب يوصل كامل.`;
+        if (ready) ready.hidden = true;
+    } else {
+        miss.hidden = true;
+        miss.textContent = "";
+        if (ready) ready.hidden = false;
+    }
 }
 
 function update(field, value, rerender = false) {
@@ -620,7 +676,7 @@ function update(field, value, rerender = false) {
         const p = byCode.get(state.open);
         const box = el("sheetBody").querySelector(".summary pre");
         if (p && box) box.textContent = orderMessage(p, state.form);
-
+        refreshHint();
     }
 }
 
@@ -955,36 +1011,55 @@ const masthead = el("masthead");
 addEventListener("scroll", () => { masthead.classList.toggle("is-stuck", scrollY > 8); }, { passive: true });
 
 const SHEET_API = "https://opensheet.elk.sh/1AJhEZBVOs2DO41VTyjku2L8bJNRmpeaHz9F8ZkpnMb4/" + encodeURIComponent("المنتجات");
-fetch(SHEET_API).then(r => r.ok ? r.json() : Promise.reject(r.status)).then(rows => {
-    if (!Array.isArray(rows) || rows.length < 6) return;
-    const list = rows.map(row => {
-        const at = k => (row[k] || "").toString().trim();
-        const code = at("الكود"), name = at("الاسم");
-        if (!code || !name) return null;
-        const off = at("مفعل");
-        if (off === "لا" || off === "0") return null;
-        const base = byCode.get(code) || {};
-        const price = Number(at("السعر").replace(/[^\d.]/g, ""));
-        return {
-            id: code, name,
-            cat: at("القسم") || base.cat || "أخرى",
-            price: price > 0 ? price : (base.price || 0),
-            colors: at("الألوان") ? at("الألوان").split(/[،,\/]/).map(s => s.trim()).filter(Boolean) : (base.colors || []),
-            sizes: at("المقاسات") ? at("المقاسات").split(/[،,\/]/).map(s => s.trim()).filter(Boolean) : (base.sizes || []),
-            type: at("النوع") || base.type || "",
-            brand: at("الماركة") || base.brand || "",
-            note: at("الوصف") || base.note || "",
-            photo: at("رابط الصورة") || base.photo || "",
-            extra: at("صور إضافية") || base.extra || "",
-            video: at("فيديو") || base.video || ""
-        };
-    }).filter(Boolean);
-    if (list.length >= 6) { PRODUCTS = list; PRODUCTS.forEach(p => byCode.set(p.id, p)); renderSegments(); renderGrid(); }
-}).catch(() => {});
 
-renderSegments();
-renderGrid();
-loadCart();
+function applyProducts(list) {
+    if (!Array.isArray(list) || !list.length) return false;
+    PRODUCTS = list;
+    byCode.clear();
+    PRODUCTS.forEach(p => byCode.set(p.id, p));
+    state.shown = PAGE;
+    renderSegments();
+    renderGrid();
+    return true;
+}
+
+function loadFromSheet() {
+    return fetch(SHEET_API).then(r => r.ok ? r.json() : Promise.reject(r.status)).then(rows => {
+        if (!Array.isArray(rows) || rows.length < 6) return false;
+        const list = rows.map(row => {
+            const at = k => (row[k] || "").toString().trim();
+            const code = at("الكود"), name = at("الاسم");
+            if (!code || !name) return null;
+            const off = at("مفعل");
+            if (off === "لا" || off === "0") return null;
+            const base = byCode.get(code) || {};
+            const price = Number(at("السعر").replace(/[^\d.]/g, ""));
+            return {
+                id: code, name,
+                cat: at("القسم") || base.cat || "أخرى",
+                price: price > 0 ? price : (base.price || 0),
+                colors: at("الألوان") ? at("الألوان").split(/[،,\/]/).map(x => x.trim()).filter(Boolean) : (base.colors || []),
+                sizes: at("المقاسات") ? at("المقاسات").split(/[،,\/]/).map(x => x.trim()).filter(Boolean) : (base.sizes || []),
+                type: at("النوع") || base.type || "",
+                brand: at("الماركة") || base.brand || "",
+                note: at("الوصف") || base.note || "",
+                photo: at("رابط الصورة") || base.photo || "",
+                extra: at("صور إضافية") || base.extra || "",
+                video: at("فيديو") || base.video || ""
+            };
+        }).filter(Boolean);
+        return applyProducts(list);
+    }).catch(() => false);
+}
+
+el("resultLine").textContent = "بيحمّل المنتجات...";
+fetch("products.json", { cache: "no-cache" })
+    .then(r => r.ok ? r.json() : Promise.reject(r.status))
+    .then(list => { if (!applyProducts(list)) throw new Error("empty"); })
+    .catch(() => loadFromSheet())
+    .finally(() => { loadCart(); openFromHash(); });
+
+addEventListener("hashchange", () => { if (!openFromHash() && !location.hash) closeSheet(); });
 </script>
 
 
