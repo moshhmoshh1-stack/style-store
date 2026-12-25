@@ -10,6 +10,10 @@
 <meta name="description" content="كل منتجات مؤشه ستايل | للملابس الاونلاين: الصور والأسعار، والطلب على واتساب 01019198101.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://drive.google.com">
+<link rel="preconnect" href="https://angazny.fra1.cdn.digitaloceanspaces.com">
+<link rel="dns-prefetch" href="https://drive.google.com">
+<link rel="dns-prefetch" href="https://angazny.fra1.cdn.digitaloceanspaces.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 :root {
@@ -523,6 +527,18 @@ function districtOptions(gov, current) {
     return '<option value="">اختار المنطقة</option>' + list.map(a => `<option value="${esc(a)}" ${current === a ? "selected" : ""}>${esc(a)}</option>`).join("");
 }
 
+function sized(url, w) {
+    if (!url) return url;
+    if (url.indexOf('drive.google.com/thumbnail') >= 0) return url.replace(/sz=w\d+/, 'sz=w' + w);
+    return url;
+}
+
+function mainShot(p) {
+    const shots = galleryOf(p);
+    const idx = Math.min(Math.max(state.shot || 0, 0), Math.max(shots.length - 1, 0));
+    return shots[idx] ? shots[idx].url : '';
+}
+
 function galleryOf(p) {
     const out = [];
     if (p.photo) out.push({ url: p.photo, color: "" });
@@ -571,8 +587,8 @@ function renderProduct() {
             const main = shots[idx];
             const video = (p.video || "").trim();
             return `<div class="gallery">
-                <div class="gallery-main">${main ? `<img src="${esc(main.url)}" alt="${esc(p.name)}">` : ""}</div>
-                ${shots.length > 1 ? `<div class="thumbs">${shots.map((s, i) => `<button class="thumb ${i === idx ? "is-on" : ""}" type="button" data-shot="${i}"><img src="${esc(s.url)}" alt="" onerror="this.parentNode.style.display='none'"></button>`).join("")}</div>` : ""}
+                <div class="gallery-main">${main ? `<img src="${esc(sized(main.url, 900))}" alt="${esc(p.name)}" fetchpriority="high" decoding="async">` : ""}</div>
+                ${shots.length > 1 ? `<div class="thumbs">${shots.map((s, i) => `<button class="thumb ${i === idx ? "is-on" : ""}" type="button" data-shot="${i}"><img src="${esc(sized(s.url, 200))}" alt="" loading="lazy" decoding="async" onerror="this.parentNode.style.display='none'"></button>`).join("")}</div>` : ""}
                 ${video ? `<a class="video-link" href="${esc(video)}" target="_blank" rel="noreferrer">شوف فيديو المنتج</a>` : ""}
             </div>`;
         })()}
@@ -894,7 +910,12 @@ document.addEventListener("click", e => {
     const seg = e.target.closest(".segment");
     if (seg) { state.cat = seg.dataset.cat; state.shown = PAGE; renderSegments(); renderGrid(); return; }
     const card = e.target.closest(".card");
-    if (card) { openSheet(card.dataset.code); return; }
+    if (card) {
+        const p = byCode.get(card.dataset.code);
+        if (p && p.photo) { const pre = new Image(); pre.fetchPriority = "high"; pre.src = sized(p.photo, 900); }
+        openSheet(card.dataset.code);
+        return;
+    }
     if (e.target.closest("#sheetClose") || e.target.id === "backdrop") { closeSheet(); return; }
     const size = e.target.closest("[data-size]");
     if (size) { update("size", size.dataset.size, true); return; }
