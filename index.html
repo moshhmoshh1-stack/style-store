@@ -494,7 +494,7 @@ function renderGrid() {
 }
 
 function itemLine(it, idx) {
-    return `${idx + 1}) ${it.product}\nمقاس: ${it.size || "لسه مش محدد"} · لون: ${it.color || "لسه مش محدد"} · كمية: ${it.qty} · ${money(it.total)} جنيه`;
+    return `${idx + 1}) ${it.product}\nكود: ${it.code} · مقاس: ${it.size || "لسه مش محدد"} · لون: ${it.color || "لسه مش محدد"} · كمية: ${it.qty} · ${money(it.total)} جنيه`;
 }
 
 function orderMessageForItems(items, f) {
@@ -512,6 +512,7 @@ function orderMessageForItems(items, f) {
         return [
             "طلب من موقع مؤشه ستايل | للملابس الاونلاين",
             "",
+            `كود المنتج: ${it.code}`,
             `المنتج: ${it.product}`,
             `السعر: ${money(it.price)} جنيه`,
             `المقاس: ${it.size || "لسه مش محدد"}`,
