@@ -23,8 +23,9 @@
 <meta name="twitter:title" content="مؤشه ستايل | للملابس الاونلاين">
 <meta name="twitter:description" content="كل المنتجات بصورها وأسعارها، والطلب على واتساب 01019198101.">
 <meta name="twitter:image" content="https://moshh-style.pages.dev/og-image.jpg">
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="favicon.svg">
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="icon-512.png" sizes="512x512" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png" sizes="180x180">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://drive.google.com">
 <link rel="preconnect" href="https://angazny.fra1.cdn.digitaloceanspaces.com">
@@ -76,6 +77,7 @@ button { font: inherit; color: inherit; }
 .masthead-inner { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 0; }
 .brand { display: flex; flex-direction: column; gap: 3px; text-decoration: none; }
 .brand-name { font-size: 1.9rem; font-weight: 800; letter-spacing: -0.035em; line-height: 1; color: var(--brand); }
+.brand-logo { display: block; width: clamp(158px, 44vw, 235px); height: auto; border-radius: 10px; }
 .brand-sub { font-size: 0.8rem; color: var(--muted); font-weight: 400; }
 .mast-actions { display: flex; align-items: center; gap: 10px; }
 
@@ -301,7 +303,7 @@ button.sheet-cta { width: 100%; border: 0; cursor: pointer; font-family: inherit
 <header class="masthead" id="masthead">
     <div class="shell masthead-inner">
         <a class="brand" href="#top">
-            <span class="brand-name">مؤشه ستايل</span>
+            <img class="brand-logo" src="logo-wide.jpg" alt="مؤشه ستايل" width="180" height="60" fetchpriority="high">
             <span class="brand-sub">(للملابس الاونلاين)</span>
         </a>
         <div class="mast-actions">
