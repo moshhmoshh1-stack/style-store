@@ -302,30 +302,29 @@ button.sheet-cta { width: 100%; border: 0; cursor: pointer; font-family: inherit
 .moshh-menu.open{display:block}
 .moshh-menu button{display:block;width:100%;text-align:right;padding:9px 12px;border:0;background:none;font:600 13px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:#1c1a19;border-radius:9px}
 </style>
-<style id="header-v5">
-/* header v5: banner full-bleed + floating icons */
+<style id="header-v6">
+/* header v6: banner full-bleed + row [cart][whatsapp][search] */
 .masthead{position:static;background:transparent;border:0}
 .masthead.is-stuck{background:transparent;border-color:transparent;backdrop-filter:none}
 .masthead .masthead-inner,.masthead .mast-actions{display:none!important}
 .brand-banner{position:relative;overflow:hidden;line-height:0;background:#23271f}
 .brand-banner picture{display:block}
 .brand-banner-img{display:block;width:104%;height:auto;margin:0 0 0 -2%}
-.hdr-btn{position:absolute;top:7px;width:34px;height:34px;border-radius:999px;display:grid;place-items:center;padding:0;border:0;cursor:pointer;line-height:1;box-shadow:0 3px 10px rgba(0,0,0,.45);-webkit-tap-highlight-color:transparent;z-index:2}
-.hdr-btn svg{width:19px;height:19px;display:block;pointer-events:none}
-.hdr-cart .cart-badge{pointer-events:none}
-.hdr-wa{right:9px;background:#25d366;color:#fff}
-.hdr-wa svg{fill:currentColor}
-.hdr-cart{left:9px;background:#f7f5ef;color:#15170f;display:grid!important}
-.hdr-cart svg{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-.hdr-cart .cart-badge{position:absolute;top:-5px;right:-5px;margin:0;min-width:17px;height:17px;font-size:10px;border:2px solid #f7f5ef;box-shadow:none}
-.cart-badge[hidden]{display:none!important}
-.masthead.hdr-pinned .hdr-btn{position:fixed;z-index:60}
 main#top>.shell>.controls{padding-top:0;grid-template-columns:1fr}
+.hdr-row{display:flex;align-items:center;gap:7px}
+.hdr-row .search-row{flex:1 1 auto;min-width:0}
+.hdr-btn{position:relative;flex:0 0 auto;width:40px;height:40px;border-radius:999px;display:grid;place-items:center;padding:0;border:0;cursor:pointer;line-height:1;box-shadow:0 1px 3px rgba(15,27,23,.10);-webkit-tap-highlight-color:transparent;text-decoration:none}
+.hdr-btn svg{width:20px;height:20px;display:block;pointer-events:none}
+.hdr-wa{background:#25d366;color:#fff}
+.hdr-wa svg{fill:currentColor}
+.hdr-cart{background:#fff;color:#15170f;border:1px solid var(--line);display:grid!important}
+.hdr-cart svg{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.hdr-cart .cart-badge{position:absolute;top:-5px;right:-5px;margin:0;min-width:17px;height:17px;font-size:10px;border:2px solid #fff;box-shadow:none;pointer-events:none}
+.cart-badge[hidden]{display:none!important}
 @media (min-width:700px){
-  .hdr-btn{width:44px;height:44px;top:10px}
-  .hdr-btn svg{width:24px;height:24px}
-  .hdr-wa{right:14px}
-  .hdr-cart{left:14px}
+  .hdr-btn{width:46px;height:46px}
+  .hdr-btn svg{width:23px;height:23px}
+  .hdr-row{gap:9px}
 }
 </style>
 </head>
@@ -336,18 +335,19 @@ main#top>.shell>.controls{padding-top:0;grid-template-columns:1fr}
             <source media="(max-width:560px)" srcset="banner-main-mobile.png">
             <img class="brand-banner-img" src="banner-main.png" alt="مؤشه ستايل" width="1600" height="420" fetchpriority="high">
         </picture>
-        <a class="hdr-btn hdr-wa" href="https://wa.me/201019198101" target="_blank" rel="noreferrer" aria-label="اطلب على واتساب" title="واتساب"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.05 2C6.6 2 2.17 6.43 2.17 11.88c0 1.75.46 3.45 1.33 4.95L2 22l5.3-1.38a9.9 9.9 0 0 0 4.75 1.21h.01c5.45 0 9.88-4.43 9.88-9.88 0-2.64-1.03-5.12-2.9-6.98A9.8 9.8 0 0 0 12.05 2zm0 18.13h-.01a8.2 8.2 0 0 1-4.18-1.14l-.3-.18-3.1.81.83-3.03-.2-.31a8.18 8.18 0 0 1-1.25-4.37c0-4.53 3.69-8.21 8.22-8.21 2.2 0 4.26.86 5.81 2.41a8.16 8.16 0 0 1 2.4 5.81c0 4.53-3.69 8.21-8.22 8.21zm4.51-6.15c-.25-.12-1.46-.72-1.69-.8-.23-.08-.39-.12-.56.13-.16.25-.64.8-.78.97-.14.16-.29.19-.54.06-.25-.12-1.04-.38-1.99-1.22-.73-.65-1.23-1.46-1.37-1.71-.14-.25-.02-.38.11-.5.11-.11.25-.29.37-.43.12-.14.16-.25.25-.41.08-.16.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.83-.2-.48-.4-.42-.56-.42h-.47c-.16 0-.43.06-.65.31-.23.25-.86.84-.86 2.05 0 1.21.88 2.38 1 2.54.12.16 1.73 2.65 4.2 3.71.59.25 1.04.4 1.4.52.59.19 1.13.16 1.55.1.47-.07 1.46-.6 1.66-1.17.21-.58.21-1.07.14-1.17-.06-.1-.23-.16-.48-.28z"/></svg></a>
-        <button class="hdr-btn hdr-cart" id="cartBtn" type="button" aria-label="السلة" title="السلة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h16l-1.6 9.2a2 2 0 0 1-2 1.8H7.6a2 2 0 0 1-2-1.8L4 9z"/><path d="M8.5 9 11 4.5M15.5 9 13 4.5"/><path d="M9.5 13v3M14.5 13v3"/></svg><span class="cart-badge" id="cartBadge" hidden>0</span></button>
-        <button id="ordersBtn" type="button" hidden aria-hidden="true" tabindex="-1">أوردراتي</button>
     </div>
 </header>
 
 <main id="top">
     <div class="shell">
         <div class="controls">
-            <div class="search-row">
+            <div class="hdr-row"><div class="search-row">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
                 <input id="search" type="search" placeholder="دوّر بالاسم أو الكود" aria-label="ابحث عن منتج بالاسم أو الكود">
+            </div>
+                <a class="hdr-btn hdr-wa" href="https://wa.me/201019198101" target="_blank" rel="noreferrer" aria-label="اطلب على واتساب" title="واتساب"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.05 2C6.6 2 2.17 6.43 2.17 11.88c0 1.75.46 3.45 1.33 4.95L2 22l5.3-1.38a9.9 9.9 0 0 0 4.75 1.21h.01c5.45 0 9.88-4.43 9.88-9.88 0-2.64-1.03-5.12-2.9-6.98A9.8 9.8 0 0 0 12.05 2zm0 18.13h-.01a8.2 8.2 0 0 1-4.18-1.14l-.3-.18-3.1.81.83-3.03-.2-.31a8.18 8.18 0 0 1-1.25-4.37c0-4.53 3.69-8.21 8.22-8.21 2.2 0 4.26.86 5.81 2.41a8.16 8.16 0 0 1 2.4 5.81c0 4.53-3.69 8.21-8.22 8.21zm4.51-6.15c-.25-.12-1.46-.72-1.69-.8-.23-.08-.39-.12-.56.13-.16.25-.64.8-.78.97-.14.16-.29.19-.54.06-.25-.12-1.04-.38-1.99-1.22-.73-.65-1.23-1.46-1.37-1.71-.14-.25-.02-.38.11-.5.11-.11.25-.29.37-.43.12-.14.16-.25.25-.41.08-.16.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.83-.2-.48-.4-.42-.56-.42h-.47c-.16 0-.43.06-.65.31-.23.25-.86.84-.86 2.05 0 1.21.88 2.38 1 2.54.12.16 1.73 2.65 4.2 3.71.59.25 1.04.4 1.4.52.59.19 1.13.16 1.55.1.47-.07 1.46-.6 1.66-1.17.21-.58.21-1.07.14-1.17-.06-.1-.23-.16-.48-.28z"/></svg></a>
+                <button class="hdr-btn hdr-cart" id="cartBtn" type="button" aria-label="السلة" title="السلة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h16l-1.6 9.2a2 2 0 0 1-2 1.8H7.6a2 2 0 0 1-2-1.8L4 9z"/><path d="M8.5 9 11 4.5M15.5 9 13 4.5"/><path d="M9.5 13v3M14.5 13v3"/></svg><span class="cart-badge" id="cartBadge" hidden>0</span></button>
+                <button id="ordersBtn" type="button" hidden aria-hidden="true" tabindex="-1">أوردراتي</button>
             </div>
             <div class="segments" id="segments" role="group" aria-label="أقسام المنتجات"></div>
         </div>
@@ -1112,20 +1112,6 @@ addEventListener("hashchange", () => { if (!openFromHash() && !location.hash) cl
     ch.textContent=n; ch.style.display=n?'inline-flex':'none';}
   sync(); var bd=document.getElementById('cartBadge');
   if(bd) new MutationObserver(sync).observe(bd,{attributes:true,childList:true,characterData:true,subtree:true});
-})();
-</script>
-<script>
-(function(){
-  var b=document.querySelector('.brand-banner'), m=document.getElementById('masthead');
-  if(!b||!m) return;
-  var on=false;
-  function upd(){
-    var r=b.getBoundingClientRect(), want=r.bottom<6;
-    if(want!==on){ on=want; m.classList.toggle('hdr-pinned',on); }
-  }
-  addEventListener('scroll',upd,{passive:true});
-  addEventListener('resize',upd);
-  upd();
 })();
 </script>
 </body>
