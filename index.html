@@ -311,7 +311,7 @@ button.sheet-cta { width: 100%; border: 0; cursor: pointer; font-family: inherit
 .brand-banner-img{display:block;width:104%;height:auto;margin:0 0 0 -2%}
 main#top>.shell>.controls{padding-top:0;grid-template-columns:1fr}
 .fab-bar{position:fixed;bottom:18px;left:14px;display:flex;direction:ltr;align-items:center;gap:10px;z-index:60;transition:transform .24s cubic-bezier(.22,1,.36,1),opacity .2s linear}
-.fab-bar.is-hidden{transform:translateY(150%);opacity:0;pointer-events:none}
+.fab-bar.is-hidden,.fab-bar.is-sheet{transform:translateY(150%);opacity:0;pointer-events:none}
 .fab-btn{position:relative;width:48px;height:48px;border-radius:999px;display:grid;place-items:center;padding:0;border:0;cursor:pointer;line-height:1;box-shadow:0 4px 14px rgba(15,27,23,.28);-webkit-tap-highlight-color:transparent;text-decoration:none}
 .fab-btn svg{width:24px;height:24px;display:block;pointer-events:none}
 .fab-wa{background:#25d366;color:#fff}
@@ -1134,6 +1134,12 @@ addEventListener("hashchange", () => { if (!openFromHash() && !location.hash) cl
   addEventListener('scroll',upd,{passive:true});
   addEventListener('resize',upd);
   upd();
+  var sheet=document.getElementById('sheet');
+  if(sheet){
+    var sync=function(){ bar.classList.toggle('is-sheet', sheet.classList.contains('open')); };
+    new MutationObserver(sync).observe(sheet,{attributes:true,attributeFilter:['class']});
+    sync();
+  }
 })();
 </script>
 </body>
