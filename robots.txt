@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://moshhmoshh1-stack.github.io/style-store/sitemap.xml
