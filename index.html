@@ -189,6 +189,14 @@ footer.site-footer { margin-top: 40px; background: var(--ink); color: var(--pape
 .sheet-cta { display: flex; align-items: center; justify-content: center; min-height: 54px; border-radius: 999px; background: var(--whatsapp); color: #fff; text-decoration: none; font-weight: 700; font-size: var(--text-body); transition: background-color 180ms var(--ease), transform 180ms var(--ease); }
 .sheet-cta:hover { background: #188f4c; }
 .sheet-cta:active { transform: scale(0.99); }
+.sheet-cta[disabled] { opacity: 0.65; cursor: progress; }
+button.sheet-cta { width: 100%; border: 0; cursor: pointer; font-family: inherit; }
+.track-form { display: grid; gap: 12px; margin-top: 14px; max-width: 340px; }
+.track-result { margin-top: 14px; border-radius: 14px; border: 1px solid var(--line); background: var(--paper); padding: 14px 16px; font-size: var(--text-sm); line-height: 1.7; }
+.track-result b { font-size: var(--text-body); }
+.track-status { display: inline-block; border-radius: 999px; padding: 3px 12px; font-weight: 700; background: var(--accent); color: var(--accent-ink); }
+.track-status.done { background: var(--brand); color: #fff; }
+.track-status.way { background: #1d4ed8; color: #fff; }
 .empty { padding: 40px 0; color: var(--muted); text-align: center; }
 
 @media (min-width: 720px) {
@@ -261,6 +269,16 @@ footer.site-footer { margin-top: 40px; background: var(--ink); color: var(--pape
                     <a class="btn btn-line" href="tel:01019198101">اتصل بالمبيعات</a>
                 </div>
             </div>
+            <div class="panel">
+                <h2>حالة الأوردر</h2>
+                <p class="small">اكتب رقم الأوردر اللي وصلك والتليفون اللي طلبت بيه.</p>
+                <div class="track-form">
+                    <label class="field"><span>رقم الأوردر</span><input id="trackOrder" placeholder="ST-1001" autocomplete="off"></label>
+                    <label class="field"><span>التليفون</span><input id="trackPhone" inputmode="tel" autocomplete="off"></label>
+                    <button class="btn btn-solid" id="trackBtn" type="button">اعرف حالة الأوردر</button>
+                </div>
+                <div class="track-result" id="trackResult" hidden></div>
+            </div>
         </section>
     </div>
 </main>
@@ -298,6 +316,7 @@ footer.site-footer { margin-top: 40px; background: var(--ink); color: var(--pape
 
 <script>
 const WHATSAPP = "201019198101";
+const ORDERS_API = "https://script.google.com/macros/s/AKfycbw-ZGq5SzOtKIppTTj6glB3_-MCAtR_l459NML2u9pD2jSDkcZ0gtXKHwWDupysobNW/exec";
 const PAGE = 24;
 const WEAR = ["رجالي", "حريمي", "أحذية"];
 const ORDER = ["رجالي", "حريمي", "أحذية", "شنط", "ساعات", "رياضة", "أطفال", "مفروشات", "مطبخ", "إلكترونيات", "أخرى"];
@@ -438,7 +457,8 @@ function renderSheet() {
         <label class="field"><span>ملاحظات (اختياري)</span><input id="fNotes" value="${esc(f.notes)}"></label>
         <div class="summary"><pre>${esc(message)}</pre></div>
         ${missing.length ? `<p class="hint">كمّل ${esc(missing.join("، "))} عشان الطلب يوصل كامل.</p>` : `<p class="hint">الرسالة جاهزة، اضغط الزرار وابعت من عندك.</p>`}
-        <a class="sheet-cta" href="https://wa.me/${WHATSAPP}?text=${encodeURIComponent(message)}" target="_blank" rel="noreferrer">اتمام الطلب</a>
+        <p class="hint" id="orderNote" hidden></p>
+        <button class="sheet-cta" id="placeOrder" type="button">اتمام الطلب</button>
     `;
 }
 
@@ -450,12 +470,94 @@ function update(field, value, rerender = false) {
         const p = byCode.get(state.open);
         const box = el("sheetBody").querySelector(".summary pre");
         if (p && box) box.textContent = orderMessage(p, state.form);
-        const cta = el("sheetBody").querySelector(".sheet-cta");
-        if (p && cta) cta.href = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(orderMessage(p, state.form))}`;
+
+    }
+}
+
+
+async function placeOrder() {
+    const p = byCode.get(state.open);
+    const f = state.form;
+    if (!p || !f) return;
+    const missing = [!f.name.trim() && "الاسم", !f.phone.trim() && "رقم التليفون", !f.gov && "المحافظة", !f.address.trim() && "العنوان"].filter(Boolean);
+    const note = el("orderNote");
+    if (missing.length) {
+        if (note) { note.hidden = false; note.textContent = `كمّل ${missing.join("، ")} الأول عشان نسجّل الأوردر.`; }
+        return;
+    }
+    const btn = el("placeOrder");
+    if (!btn || btn.disabled) return;
+    btn.disabled = true;
+    const label = btn.textContent;
+    btn.textContent = "بنسجّل الطلب...";
+    const win = window.open("", "_blank");
+    const payload = {
+        code: p.id, product: p.name, price: p.price,
+        size: f.size || "", color: f.color || "", qty: f.qty,
+        total: p.price * f.qty,
+        name: f.name, phone: f.phone, gov: f.gov, address: f.address, notes: f.notes
+    };
+    let orderNo = "";
+    try {
+        const res = await fetch(ORDERS_API, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify(payload),
+            redirect: "follow"
+        });
+        const data = await res.json();
+        if (data && data.ok && data.orderNo) orderNo = data.orderNo;
+    } catch (err) {
+        orderNo = "";
+    }
+    const text = orderNo ? `رقم الأوردر: ${orderNo}\n` + orderMessage(p, f) : orderMessage(p, f);
+    const url = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(text)}`;
+    btn.disabled = false;
+    btn.textContent = label;
+    if (note) {
+        note.hidden = false;
+        note.textContent = orderNo
+            ? `الأوردر اتسجل برقم ${orderNo}. ابعته على واتساب عشان نأكده.`
+            : "مقدرناش نسجّل الأوردر دلوقتي، ابعت الرسالة على واتساب وإحنا نسجّله.";
+    }
+    if (win && !win.closed) win.location.href = url;
+    else window.open(url, "_blank");
+}
+
+function statusClass(status) {
+    if (/تم التوصيل|تم التسليم/.test(status)) return "done";
+    if (/توصيل/.test(status)) return "way";
+    return "";
+}
+
+async function trackOrder() {
+    const order = (el("trackOrder")?.value || "").trim();
+    const phone = (el("trackPhone")?.value || "").trim();
+    const box = el("trackResult");
+    if (!box) return;
+    box.hidden = false;
+    if (!order || !phone) {
+        box.textContent = "اكتب رقم الأوردر والتليفون.";
+        return;
+    }
+    box.textContent = "بندوّر على الأوردر...";
+    try {
+        const res = await fetch(`${ORDERS_API}?order=${encodeURIComponent(order)}&phone=${encodeURIComponent(phone)}`);
+        const data = await res.json();
+        if (!data || !data.ok) {
+            box.textContent = (data && data.error) || "مفيش أوردر بالرقم والتليفون دول.";
+            return;
+        }
+        const cls = statusClass(data.status);
+        box.innerHTML = `<b>${esc(data.orderNo)}</b><br>${esc(data.product || "")}<br>الإجمالي: ${money(data.total || 0)} جنيه<br>الحالة: <span class="track-status ${cls}">${esc(data.status)}</span>`;
+    } catch (err) {
+        box.textContent = "معرفناش نوصل للسيرفر. جرّب تاني بعد شوية.";
     }
 }
 
 document.addEventListener("click", e => {
+    if (e.target.id === "placeOrder") { placeOrder(); return; }
+    if (e.target.id === "trackBtn") { trackOrder(); return; }
     const seg = e.target.closest(".segment");
     if (seg) { state.cat = seg.dataset.cat; state.shown = PAGE; renderSegments(); renderGrid(); return; }
     const card = e.target.closest(".card");
