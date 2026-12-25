@@ -56,21 +56,7 @@ button { font: inherit; color: inherit; }
 .brand-name { font-size: 1.9rem; font-weight: 800; letter-spacing: -0.035em; line-height: 1; color: var(--brand); }
 .brand-sub { font-size: 0.8rem; color: var(--muted); font-weight: 400; }
 .mast-actions { display: flex; align-items: center; gap: 10px; }
-.mast-menu-wrap { position: relative; }
-.mast-merged { gap: 6px; }
-.mast-menu {
-    position: absolute; inset-inline-end: 0; top: calc(100% + 8px); z-index: 60;
-    min-width: 160px; padding: 6px; border-radius: 14px; background: var(--surface);
-    border: 1px solid var(--line); box-shadow: 0 12px 30px rgba(15,27,23,0.14);
-    display: grid; gap: 2px;
-}
-.mast-menu[hidden] { display: none; }
-.mast-menu button {
-    border: 0; background: transparent; text-align: start; padding: 10px 12px;
-    border-radius: 10px; font: inherit; font-size: var(--text-sm); font-weight: 600;
-    color: var(--ink); cursor: pointer;
-}
-.mast-menu button:hover { background: var(--paper); }
+
 .mast-link {
     display: inline-flex; align-items: center; gap: 8px;
     min-height: 40px; padding: 0 16px; border-radius: 999px;
@@ -270,6 +256,23 @@ button.sheet-cta { width: 100%; border: 0; cursor: pointer; font-family: inherit
     * { animation: none !important; transition-duration: 1ms !important; }
     .card:hover .card-media img { transform: none; }
 }
+
+/* merged cart/orders control (from app agent, approved by Mohamed) */
+.masthead #ordersBtn, .masthead #cartBtn { display: none; }
+@media (max-width:560px){
+  .masthead .masthead-inner{display:flex;flex-direction:row;align-items:flex-start;justify-content:space-between;gap:10px;padding:10px 20px}
+  .masthead .brand{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0}
+  .masthead .brand-name{white-space:nowrap;font-size:clamp(1.8rem,7.4vw,2.5rem);font-weight:800;color:#0f4d2c;letter-spacing:-.03em;line-height:1.02}
+  .masthead .brand-sub{font-size:.78rem;color:#b4652a;font-weight:600;white-space:nowrap;margin:0}
+  .masthead .mast-actions{display:flex;flex-direction:column;align-items:flex-end;gap:6px;margin-top:2px;position:relative}
+  .masthead #ordersBtn,.masthead #cartBtn{display:none}
+  .masthead .mast-actions > a[href*="wa.me"]{min-height:30px;padding:0 14px;font-size:11.5px;background:#1c1a19;color:#fdfcfb;border-radius:999px}
+}
+.moshh-merged{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 11px;border-radius:999px;border:1px solid rgba(77,53,51,.22);background:#fff;color:#1c1a19;font:700 11.5px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;cursor:pointer;white-space:nowrap}
+.moshh-merged .cnt{min-width:15px;height:15px;padding:0 4px;border-radius:999px;background:#efe7e0;color:#6b6560;font-size:9.5px;font-weight:700;display:none;align-items:center;justify-content:center}
+.moshh-menu{position:absolute;top:calc(100% + 4px);left:0;background:#fff;border:1px solid rgba(77,53,51,.16);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.16);padding:6px;display:none;z-index:99;min-width:150px;direction:rtl}
+.moshh-menu.open{display:block}
+.moshh-menu button{display:block;width:100%;text-align:right;padding:9px 12px;border:0;background:none;font:600 13px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:#1c1a19;border-radius:9px}
 </style>
 </head>
 <body>
@@ -280,13 +283,8 @@ button.sheet-cta { width: 100%; border: 0; cursor: pointer; font-family: inherit
             <span class="brand-sub">(للملابس الاونلاين)</span>
         </a>
         <div class="mast-actions">
-            <div class="mast-menu-wrap">
-                <button class="mast-link mast-merged" id="cartMenuBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="cartMenu">السلة وأوردراتي<span class="cart-badge" id="cartBadge" hidden>0</span></button>
-                <div class="mast-menu" id="cartMenu" role="menu" hidden>
-                    <button type="button" role="menuitem" data-menu="cart">السلة</button>
-                    <button type="button" role="menuitem" data-menu="orders">أوردراتي</button>
-                </div>
-            </div>
+            <button class="mast-link mast-icon" id="ordersBtn" type="button">أوردراتي</button>
+            <button class="mast-link mast-icon" id="cartBtn" type="button">السلة<span class="cart-badge" id="cartBadge" hidden>0</span></button>
             <a class="mast-link" href="https://wa.me/201019198101" target="_blank" rel="noreferrer">واتساب</a>
         </div>
     </div>
@@ -871,25 +869,8 @@ document.addEventListener("click", e => {
     if (e.target.id === "placeOrder") { placeOrder(); return; }
     if (e.target.id === "placeCart") { placeCart(); return; }
     if (e.target.id === "addToCart") { cartAdd(); return; }
-    if (e.target.id === "cartMenuBtn") {
-        const menu = el("cartMenu");
-        const btn = el("cartMenuBtn");
-        const open = menu.hidden;
-        menu.hidden = !open;
-        btn.setAttribute("aria-expanded", String(open));
-        return;
-    }
-    const mi = e.target.closest("[data-menu]");
-    if (mi) {
-        el("cartMenu").hidden = true;
-        el("cartMenuBtn").setAttribute("aria-expanded", "false");
-        openSheetView(mi.dataset.menu === "cart" ? "cart" : "orders");
-        return;
-    }
-    if (!e.target.closest(".mast-menu-wrap")) {
-        const menu = el("cartMenu");
-        if (menu && !menu.hidden) { menu.hidden = true; el("cartMenuBtn").setAttribute("aria-expanded", "false"); }
-    }
+    if (e.target.id === "cartBtn") { openSheetView("cart"); return; }
+    if (e.target.id === "ordersBtn") { openSheetView("orders"); return; }
     if (e.target.id === "myOrdersBtn") { loadMyOrders(); return; }
     const cq = e.target.closest("[data-cqty]");
     if (cq) {
@@ -945,12 +926,7 @@ document.addEventListener("change", e => {
     if (e.target.id === "cDistrict") { state.cartForm.district = e.target.value; return; }
 });
 
-document.addEventListener("keydown", e => {
-    if (e.key !== "Escape") return;
-    const menu = el("cartMenu");
-    if (menu && !menu.hidden) { menu.hidden = true; el("cartMenuBtn").setAttribute("aria-expanded", "false"); return; }
-    if (state.open) closeSheet();
-});
+document.addEventListener("keydown", e => { if (e.key === "Escape" && state.open) closeSheet(); });
 
 const masthead = el("masthead");
 addEventListener("scroll", () => { masthead.classList.toggle("is-stuck", scrollY > 8); }, { passive: true });
@@ -988,5 +964,27 @@ renderGrid();
 loadCart();
 </script>
 
+
+<script>
+(function(){
+  var a=document.querySelector('.masthead .mast-actions'); if(!a||a.dataset.m==='1') return; a.dataset.m='1';
+  var menu=document.createElement('div'); menu.className='moshh-menu';
+  menu.innerHTML='<button type="button" data-go="cart">السلة</button><button type="button" data-go="orders">أوردراتي</button>';
+  var b=document.createElement('button'); b.type='button'; b.className='moshh-merged';
+  b.innerHTML='<span>السلة وأوردراتي</span><span class="cnt" id="moshh-cnt">0</span>';
+  a.insertBefore(menu,a.firstChild); a.insertBefore(b,menu);
+  b.addEventListener('click',function(e){e.stopPropagation();menu.classList.toggle('open');});
+  menu.addEventListener('click',function(e){var g=e.target.getAttribute('data-go');
+    if(g==='cart'){var c=document.getElementById('cartBtn');if(c)c.click();}
+    if(g==='orders'){var o=document.getElementById('ordersBtn');if(o)o.click();}
+    menu.classList.remove('open');});
+  document.addEventListener('click',function(){menu.classList.remove('open');});
+  function sync(){var bd=document.getElementById('cartBadge'),ch=document.getElementById('moshh-cnt');if(!ch)return;
+    var n=(bd&&!bd.hidden)?(parseInt((bd.textContent||'0').replace(/[^0-9]/g,''),10)||0):0;
+    ch.textContent=n; ch.style.display=n?'inline-flex':'none';}
+  sync(); var bd=document.getElementById('cartBadge');
+  if(bd) new MutationObserver(sync).observe(bd,{attributes:true,childList:true,characterData:true,subtree:true});
+})();
+</script>
 </body>
 </html>
