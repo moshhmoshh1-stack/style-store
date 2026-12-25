@@ -71,6 +71,14 @@ button { font: inherit; color: inherit; }
     .mast-link { padding: 7px 10px; font-size: 12px; }
     .cart-badge { min-width: 16px; height: 16px; font-size: 10px; margin-inline-start: 4px; }
 }
+@media (max-width:560px){
+  .masthead .masthead-inner{display:flex;flex-direction:column;align-items:stretch;gap:10px}
+  .masthead .brand{align-items:flex-start}
+  .masthead .brand-name{white-space:nowrap;font-size:clamp(1.9rem, 8vw, 2.4rem);line-height:1.05;letter-spacing:-0.03em}
+  .masthead .mast-actions{display:grid;grid-template-columns:1fr 1fr;gap:6px;justify-items:stretch}
+  .masthead .mast-actions > *{justify-content:center}
+  .masthead .mast-actions > a[href*="wa.me"]{grid-column:1 / -1}
+}
 .mast-link:hover { background: var(--ink-soft); }
 .mast-link:active { transform: scale(0.97); }
 
@@ -907,7 +915,7 @@ fetch(SHEET_API).then(r => r.ok ? r.json() : Promise.reject(r.status)).then(rows
             type: at("النوع") || base.type || "",
             brand: at("الماركة") || base.brand || "",
             note: at("الوصف") || base.note || "",
-            photo: base.photo || "",
+            photo: at("رابط الصورة") || base.photo || "",
             extra: at("صور إضافية") || base.extra || "",
             video: at("فيديو") || base.video || ""
         };
