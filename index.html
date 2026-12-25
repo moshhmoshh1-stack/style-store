@@ -233,6 +233,10 @@ button.sheet-cta { width: 100%; border: 0; cursor: pointer; font-family: inherit
 
 <main id="top">
     <div class="shell">
+        <a class="app-dl" href="style-app.apk" download>
+            <span class="app-dl-ic">↓</span>
+            <span class="app-dl-tx"><b>حمّل التطبيق</b><small>نفس المتجر على تليفونك — بياناتك تتحفظ والطلب أسرع</small></span>
+        </a>
         <div class="controls">
             <div class="search-row">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
@@ -617,5 +621,12 @@ fetch(SHEET_API).then(r => r.ok ? r.json() : Promise.reject(r.status)).then(rows
 renderSegments();
 renderGrid();
 </script>
+<style>
+.app-dl{display:flex;align-items:center;gap:12px;margin:14px 0 4px;padding:14px 16px;border:1px solid var(--line);border-radius:16px;background:var(--surface);text-decoration:none;color:inherit}
+.app-dl-ic{width:34px;height:34px;border-radius:10px;background:var(--ink);color:var(--paper);display:flex;align-items:center;justify-content:center;font-size:18px;flex:0 0 auto}
+.app-dl-tx{display:flex;flex-direction:column;gap:2px;line-height:1.4}
+.app-dl-tx b{font-size:14.5px}.app-dl-tx small{font-size:11.5px;color:var(--muted)}
+.app-dl:hover{border-color:var(--ink)}
+</style>
 </body>
 </html>
