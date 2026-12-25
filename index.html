@@ -72,12 +72,14 @@ button { font: inherit; color: inherit; }
     .cart-badge { min-width: 16px; height: 16px; font-size: 10px; margin-inline-start: 4px; }
 }
 @media (max-width:560px){
-  .masthead .masthead-inner{display:flex;flex-direction:column;align-items:stretch;gap:10px}
-  .masthead .brand{align-items:flex-start}
-  .masthead .brand-name{white-space:nowrap;font-size:clamp(1.9rem, 8vw, 2.4rem);line-height:1.05;letter-spacing:-0.03em}
-  .masthead .mast-actions{display:grid;grid-template-columns:1fr 1fr;gap:6px;justify-items:stretch}
+  .masthead .masthead-inner{display:flex;flex-direction:row;align-items:flex-start;justify-content:space-between;gap:8px;padding:10px 0}
+  .masthead .brand{flex:1 1 auto;min-width:0;align-items:flex-start}
+  .masthead .brand-name{white-space:nowrap;font-size:clamp(1.3rem, 5.8vw, 1.9rem);line-height:1.05;letter-spacing:-0.03em}
+  .masthead .brand-sub{font-size:0.68rem}
+  .masthead .mast-actions{flex:0 0 auto;display:grid;grid-template-columns:auto auto;gap:5px;align-items:start}
   .masthead .mast-actions > *{justify-content:center}
   .masthead .mast-actions > a[href*="wa.me"]{grid-column:1 / -1}
+  .masthead .mast-link{padding:6px 9px;font-size:11.5px}
 }
 .mast-link:hover { background: var(--ink-soft); }
 .mast-link:active { transform: scale(0.97); }
