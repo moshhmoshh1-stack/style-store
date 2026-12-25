@@ -500,7 +500,10 @@ function galleryOf(p) {
     raw.split(/[\n,|]+/).map(x => x.trim()).filter(Boolean).forEach(part => {
         let color = "", url = part;
         const eq = part.indexOf("=");
-        if (eq > 0) { color = part.slice(0, eq).trim(); url = part.slice(eq + 1).trim(); }
+        if (eq > 0 && !part.slice(0, eq).includes("://") && /^https?:\/\//.test(part.slice(eq + 1).trim())) {
+            color = part.slice(0, eq).trim();
+            url = part.slice(eq + 1).trim();
+        }
         if (/^https?:\/\//.test(url) && !out.some(o => o.url === url)) out.push({ url: url, color: color });
     });
     return out;
