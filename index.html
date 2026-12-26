@@ -321,6 +321,8 @@ main#top>.shell>.controls{padding-top:0;grid-template-columns:1fr}
 .fab-cart svg{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .fab-cart .cart-badge{position:absolute;top:-5px;right:-5px;margin:0;min-width:18px;height:18px;font-size:10.5px;border:2px solid #fff;box-shadow:none;pointer-events:none}
 .cart-badge[hidden]{display:none!important}
+.fab-app{width:auto;display:inline-flex!important;align-items:center;gap:7px;direction:rtl;padding:0 12px 0 14px;background:var(--accent,#d8ff3e);color:#15170f;font-family:inherit;font-weight:800;font-size:12.5px;line-height:1;white-space:nowrap;text-decoration:none}
+.fab-app svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
 .pnote{margin:0 0 12px;padding:11px 13px;border-radius:12px;background:#fdf6e3;border:1px solid #ecd9a8;color:#5a4413;font-size:var(--text-sm);line-height:1.75}
 @media (min-width:700px){
   .fab-btn{width:56px;height:56px}
@@ -343,48 +345,12 @@ main#top>.shell>.controls{padding-top:0;grid-template-columns:1fr}
     <button class="fab-btn fab-cart" id="cartBtn" type="button" aria-label="السلة" title="السلة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h16l-1.6 9.2a2 2 0 0 1-2 1.8H7.6a2 2 0 0 1-2-1.8L4 9z"/><path d="M8.5 9 11 4.5M15.5 9 13 4.5"/><path d="M9.5 13v3M14.5 13v3"/></svg><span class="cart-badge" id="cartBadge" hidden>0</span></button>
     <a class="fab-btn fab-wa" href="https://wa.me/201019198101" target="_blank" rel="noreferrer" aria-label="اطلب على واتساب" title="واتساب"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.05 2C6.6 2 2.17 6.43 2.17 11.88c0 1.75.46 3.45 1.33 4.95L2 22l5.3-1.38a9.9 9.9 0 0 0 4.75 1.21h.01c5.45 0 9.88-4.43 9.88-9.88 0-2.64-1.03-5.12-2.9-6.98A9.8 9.8 0 0 0 12.05 2zm0 18.13h-.01a8.2 8.2 0 0 1-4.18-1.14l-.3-.18-3.1.81.83-3.03-.2-.31a8.18 8.18 0 0 1-1.25-4.37c0-4.53 3.69-8.21 8.22-8.21 2.2 0 4.26.86 5.81 2.41a8.16 8.16 0 0 1 2.4 5.81c0 4.53-3.69 8.21-8.22 8.21zm4.51-6.15c-.25-.12-1.46-.72-1.69-.8-.23-.08-.39-.12-.56.13-.16.25-.64.8-.78.97-.14.16-.29.19-.54.06-.25-.12-1.04-.38-1.99-1.22-.73-.65-1.23-1.46-1.37-1.71-.14-.25-.02-.38.11-.5.11-.11.25-.29.37-.43.12-.14.16-.25.25-.41.08-.16.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.83-.2-.48-.4-.42-.56-.42h-.47c-.16 0-.43.06-.65.31-.23.25-.86.84-.86 2.05 0 1.21.88 2.38 1 2.54.12.16 1.73 2.65 4.2 3.71.59.25 1.04.4 1.4.52.59.19 1.13.16 1.55.1.47-.07 1.46-.6 1.66-1.17.21-.58.21-1.07.14-1.17-.06-.1-.23-.16-.48-.28z"/></svg></a>
     <button id="ordersBtn" type="button" hidden aria-hidden="true" tabindex="-1">أوردراتي</button>
+    <a class="fab-btn fab-app" href="style-app.apk" download="style-app.apk" aria-label="تحميل التطبيق" title="تحميل التطبيق"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg><span>تحميل التطبيق</span></a>
 </div>
 
 <main id="top">
     <div class="shell">
-<!-- ============================================================
-     زرار «حمّل التطبيق» — يتحط جوه <main id="top"> جوه <div class="shell">
-     قبل <div class="controls"> مباشرة (يعني أول حاجة تحت البانر وفوق البحث)
-     ملف التطبيق لازم يترفع جنب index.html بنفس الاسم: style-app.apk
-     ============================================================ -->
-<a class="app-dl" id="appDownload" href="style-app.apk" download="style-app.apk" aria-label="حمّل تطبيق ستايل">
-  <span class="app-dl-ico" aria-hidden="true">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M4 20h16"/>
-    </svg>
-  </span>
-  <span class="app-dl-txt">
-    <b>حمّل تطبيق ستايل</b>
-    <i>سجّل مرة واحدة، واطلب بعدها في ثواني</i>
-  </span>
-  <span class="app-dl-btn">حمّل التطبيق</span>
-</a>
-<style>
-.app-dl{display:flex;align-items:center;gap:12px;margin:0 0 14px;padding:12px 14px;border-radius:var(--radius,18px);
-  background:var(--ink,#0f1b17);color:#f6f6f2;text-decoration:none;box-shadow:0 8px 22px rgba(15,27,23,.16);
-  font-family:inherit;direction:rtl}
-.app-dl:active{transform:scale(.995)}
-.app-dl-ico{flex:0 0 auto;width:40px;height:40px;border-radius:13px;background:rgba(216,255,62,.15);color:var(--accent,#d8ff3e);display:flex;align-items:center;justify-content:center}
-.app-dl-ico svg{width:20px;height:20px}
-.app-dl-txt{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:3px;line-height:1.3}
-.app-dl-txt b{font-size:.95rem;font-weight:700;color:#f6f6f2}
-.app-dl-txt i{font-style:normal;font-size:.76rem;color:#b9c4be}
-.app-dl-btn{flex:0 0 auto;background:var(--accent,#d8ff3e);color:var(--ink,#0f1b17);font-weight:800;font-size:.85rem;
-  padding:10px 15px;border-radius:999px;white-space:nowrap}
-@media (max-width:380px){ .app-dl-txt i{display:none} }
-@media (max-width:420px){
-  .app-dl{gap:10px;padding:11px 12px}
-  .app-dl-ico{width:34px;height:34px;border-radius:11px}
-  .app-dl-txt b{font-size:.88rem}
-  .app-dl-txt i{font-size:.71rem}
-  .app-dl-btn{font-size:.79rem;padding:9px 12px}
-}
-</style>
+
         <div class="controls">
             <div class="search-row">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
