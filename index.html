@@ -253,6 +253,8 @@ footer.site-footer { margin-top: 40px; background: var(--ink); color: var(--pape
 .thumb { flex: 0 0 62px; width: 62px; height: 78px; padding: 0; border-radius: 10px; overflow: hidden; border: 2px solid transparent; background: var(--paper); cursor: pointer; }
 .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .thumb.is-on { border-color: var(--ink); }
+.video-box { margin-top: 10px; }
+.video-box video { display: block; width: 100%; border-radius: 14px; background: #000; }
 .video-link { display: inline-flex; align-items: center; justify-content: center; min-height: 42px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); text-decoration: none; font-weight: 600; font-size: var(--text-sm); }
 .sheet-cta-alt { background: var(--surface); color: var(--ink); border: 1px solid var(--line); }
 .sheet-cta-alt:hover { background: var(--paper); }
@@ -569,6 +571,31 @@ function orderMessageForItems(items, f) {
     ]).concat(tail).join("\n");
 }
 
+function driveFileId(url) {
+    const u = String(url || "");
+    const a = u.match(/\/d\/([^/?#]+)/);
+    if (a) return a[1];
+    const b = u.match(/[?&]id=([^&]+)/);
+    return b ? b[1] : "";
+}
+
+function openVideo(btn) {
+    const box = el("videoBox");
+    if (!box || !btn) return;
+    const id = driveFileId(btn.dataset.video);
+    if (!id) { btn.hidden = true; return; }
+    const poster = btn.dataset.poster || "";
+    box.hidden = false;
+    box.innerHTML = `<video controls playsinline preload="metadata"${poster ? ` poster="${poster}"` : ""}><source src="https://drive.usercontent.google.com/download?id=${encodeURIComponent(id)}&export=download" type="video/mp4"></video>`;
+    const v = box.querySelector("video");
+    const fail = () => { box.hidden = true; box.innerHTML = ""; btn.hidden = true; };
+    v.addEventListener("error", fail);
+    v.querySelector("source").addEventListener("error", fail);
+    btn.hidden = true;
+    v.play().catch(() => {});
+    try { box.scrollIntoView({ block: "center", behavior: "smooth" }); } catch (err) {}
+}
+
 function productItem(p, f) {
     return { code: p.id, product: p.name, price: p.price, size: f.size, color: f.color, qty: f.qty, total: Number(p.price || 0) * Number(f.qty || 1) };
 }
@@ -689,7 +716,7 @@ function renderProduct() {
             return `<div class="gallery">
                 <div class="gallery-main">${main ? `<img src="${esc(sized(main.url, 900))}" alt="${esc(p.name)}" fetchpriority="high" decoding="async">` : ""}</div>
                 ${shots.length > 1 ? `<div class="thumbs">${shots.map((s, i) => `<button class="thumb ${i === idx ? "is-on" : ""}" type="button" data-shot="${i}"><img src="${esc(sized(s.url, 200))}" alt="" loading="lazy" decoding="async" onerror="this.parentNode.style.display='none'"></button>`).join("")}</div>` : ""}
-                ${video ? `<a class="video-link" href="${esc(video)}" target="_blank" rel="noreferrer">شوف فيديو المنتج</a>` : ""}
+                ${video ? `<button class="video-link" type="button" id="videoBtn" data-video="${esc(video)}" data-poster="${main ? esc(sized(main.url, 900)) : ""}">شوف فيديو المنتج</button><div class="video-box" id="videoBox" hidden></div>` : ""}
             </div>`;
         })()}
         ${p.note ? `<p class="pnote">${esc(p.note)}</p>` : ""}
@@ -1052,6 +1079,7 @@ document.addEventListener("input", e => {
 
 document.addEventListener("click", e => {
     if (e.target.id === "okDone") { closeSheet(); return; }
+    if (e.target.id === "videoBtn") { openVideo(e.target); return; }
     if (e.target.id === "placeOrder") { placeOrder(); return; }
     if (e.target.id === "placeCart") { placeCart(); return; }
     if (e.target.id === "addToCart") { cartAdd(); return; }
