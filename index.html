@@ -889,6 +889,8 @@ function renderOrdersList() {
 async function postOrder(items, f) {
     let code = "";
     let saved = 0;
+    const itemsTotal = items.reduce((sum, it) => sum + Number(it.total || 0), 0);
+    const ship = shipForItems(items);
     for (let i = 0; i < items.length; i++) {
         const it = items[i];
         const payload = {
@@ -903,6 +905,7 @@ async function postOrder(items, f) {
             color: it.color || "",
             quantity: Number(it.qty || 1),
             notes: f.notes || "",
+            total: (i === 0 ? Number(itemsTotal) + Number(ship) : Number(it.total || 0)),
             orderCode: code
         };
         const res = await fetch(ORDER_API, {
@@ -987,7 +990,7 @@ async function loadMyOrders() {
     if (!phone) { box.innerHTML = `<p class="hint">اكتب رقم التليفون الأول.</p>`; return; }
     box.innerHTML = `<p class="hint">بندوّر على أوردراتك...</p>`;
     try {
-        const res = await fetch(`${ORDERS_API}?phone=${encodeURIComponent(phone)}`);
+        const res = await fetch(`${ORDER_API}?phone=${encodeURIComponent(phone)}`);
         const data = await res.json();
         state.orders = { phone: phone, data: data };
         renderOrdersList();
@@ -1013,7 +1016,7 @@ async function trackOrder() {
     }
     box.textContent = "بندوّر على أوردراتك...";
     try {
-        const res = await fetch(`${ORDERS_API}?phone=${encodeURIComponent(phone)}`);
+        const res = await fetch(`${ORDER_API}?phone=${encodeURIComponent(phone)}`);
         const data = await res.json();
         if (!data || !data.ok) {
             box.textContent = (data && data.error) || "معرفناش نجيب الأوردرات. جرّب تاني.";
