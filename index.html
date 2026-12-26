@@ -233,6 +233,14 @@ footer.site-footer { margin-top: 40px; background: var(--ink); color: var(--pape
 .summary { border: 1px dashed var(--line); border-radius: 12px; padding: 12px 14px; background: var(--surface); }
 .summary pre { margin: 0; white-space: pre-wrap; word-break: break-word; font-family: inherit; font-size: var(--text-sm); line-height: 1.7; color: var(--ink-soft); }
 .hint { margin: 0; font-size: var(--text-sm); color: var(--muted); }
+.ok-box { display: grid; justify-items: center; gap: 8px; text-align: center; padding: 26px 18px 20px; border: 1px solid var(--line); border-radius: 18px; background: var(--surface); }
+.ok-ico { width: 56px; height: 56px; border-radius: 999px; background: var(--accent, #d8ff3e); color: #15170f; display: grid; place-items: center; }
+.ok-ico svg { width: 28px; height: 28px; }
+.ok-box h3 { margin: 6px 0 0; font-size: 1.15rem; color: var(--ink); }
+.ok-box p { margin: 0; color: var(--muted); font-size: var(--text-sm); }
+.ok-code { font-size: 1.25rem; color: var(--ink); letter-spacing: .02em; }
+.ok-box .sheet-cta { width: 100%; margin-top: 8px; }
+
 .sheet-cta { display: flex; align-items: center; justify-content: center; min-height: 54px; border-radius: 999px; background: var(--whatsapp); color: #fff; text-decoration: none; font-weight: 700; font-size: var(--text-body); transition: background-color 180ms var(--ease), transform 180ms var(--ease); }
 .sheet-cta:hover { background: #188f4c; }
 .sheet-cta:active { transform: scale(0.99); }
@@ -446,6 +454,7 @@ main#top>.shell>.controls{padding-top:0;grid-template-columns:1fr}
 <script>
 const WHATSAPP = "201019198101";
 const ORDERS_API = "https://script.google.com/macros/s/AKfycbw-ZGq5SzOtKIppTTj6glB3_-MCAtR_l459NML2u9pD2jSDkcZ0gtXKHwWDupysobNW/exec";
+const ORDER_API = "https://script.google.com/macros/s/AKfycbxPyS8DL8mZIp2CjkzIKTODbZ-a0NeNTe8E-s4GGnc4xZs8Tmm_stAnrHdYnWhgoiWbqw/exec";
 const PAGE = 24;
 const WEAR = ["رجالي", "حريمي", "أحذية"];
 const ORDER = ["رجالي", "حريمي", "أحذية", "شنط", "ساعات", "رياضة", "أطفال", "مفروشات", "مطبخ", "إلكترونيات", "أخرى"];
@@ -686,7 +695,7 @@ function renderProduct() {
         <label class="field"><span>ملاحظات (اختياري)</span><input id="fNotes" value="${esc(f.notes)}"></label>
         <div class="summary"><pre>${esc(message)}</pre></div>
         <p class="hint" id="missingHint"${missing.length ? "" : " hidden"}>${missing.length ? `كمّل ${esc(missing.join("، "))} عشان الطلب يوصل كامل.` : ""}</p>
-        <p class="hint" id="readyHint"${missing.length ? " hidden" : ""}>الرسالة جاهزة، اضغط الزرار وابعت من عندك.</p>
+        <p class="hint" id="readyHint"${missing.length ? " hidden" : ""}>اضغط «اتمام الطلب» وطلبك هيتسجل على طول.</p>
         <p class="hint" id="orderNote" hidden></p>
         <div class="sheet-actions">
             <button class="sheet-cta sheet-cta-alt" id="addToCart" type="button">أضف للسلة</button>
@@ -824,7 +833,7 @@ function renderCart() {
         <label class="field"><span>العنوان بالتفصيل</span><input id="cAddress" value="${esc(f.address)}" autocomplete="street-address"></label>
         <label class="field"><span>ملاحظات (اختياري)</span><input id="cNotes" value="${esc(f.notes)}"></label>
         <div class="summary"><pre>${esc(message)}</pre></div>
-        ${missing.length ? `<p class="hint">كمّل ${esc(missing.join("، "))} عشان الطلب يوصل كامل.</p>` : `<p class="hint">الرسالة جاهزة، اضغط الزرار وابعت من عندك.</p>`}
+        ${missing.length ? `<p class="hint">كمّل ${esc(missing.join("، "))} عشان الطلب يوصل كامل.</p>` : `<p class="hint">اضغط «اتمام الطلب» وطلبك هيتسجل على طول.</p>`}
         <p class="hint" id="orderNote" hidden></p>
         <button class="sheet-cta" id="placeCart" type="button">اتمام الطلب</button>
     `;
@@ -866,8 +875,52 @@ function renderOrdersList() {
         </div>`).join("");
 }
 
+async function postOrder(items, f) {
+    let code = "";
+    let saved = 0;
+    for (let i = 0; i < items.length; i++) {
+        const it = items[i];
+        const payload = {
+            type: "order",
+            name: (f.name || "").trim(),
+            phone: (f.phone || "").trim(),
+            governorate: f.gov || "",
+            area: f.district || "",
+            address: (f.address || "").trim(),
+            product: it.product || "",
+            size: it.size || "",
+            color: it.color || "",
+            quantity: Number(it.qty || 1),
+            notes: f.notes || "",
+            orderCode: code
+        };
+        const res = await fetch(ORDER_API, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify(payload),
+            redirect: "follow"
+        });
+        const data = await res.json();
+        if (!data || !data.ok) throw new Error((data && data.error) || "save_failed");
+        saved++;
+        if (!code) code = String(data.orderCode || data.id || "");
+    }
+    if (!code) throw new Error("no_code");
+    return { code: code, saved: saved };
+}
+
+function savedStateHTML(code, phone) {
+    return `<div class="ok-box">
+        <div class="ok-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12.5 5 5L20 6.5"/></svg></div>
+        <h3>طلبك اتسجّل</h3>
+        <p>رقم الطلب: <b class="ok-code">${esc(String(code))}</b></p>
+        <p class="ok-sub">احتفظ بالرقم ده. هنكلمك على ${esc(phone)} لتأكيد الطلب.</p>
+        <button class="sheet-cta" id="okDone" type="button">تمام</button>
+    </div>`;
+}
+
 async function submitOrder(items, f, btn, note) {
-    const missing = [!f.name.trim() && "الاسم", !f.phone.trim() && "رقم التليفون", !f.gov && "المحافظة", !f.district && "المنطقة", !f.address.trim() && "العنوان"].filter(Boolean);
+    const missing = missingFields(f);
     if (missing.length) {
         if (note) { note.hidden = false; note.textContent = `كمّل ${missing.join("، ")} الأول عشان نسجّل الأوردر.`; }
         return "";
@@ -876,37 +929,31 @@ async function submitOrder(items, f, btn, note) {
     btn.disabled = true;
     const label = btn.textContent;
     btn.textContent = "بنسجّل الطلب...";
-    const win = window.open("", "_blank");
-    const payload = { name: f.name, phone: f.phone, gov: f.gov, district: f.district || "", address: f.address, notes: f.notes, items: items };
-    let orderNo = "";
+    let result = null;
     try {
-        const res = await fetch(ORDERS_API, {
-            method: "POST",
-            headers: { "Content-Type": "text/plain;charset=utf-8" },
-            body: JSON.stringify(payload),
-            redirect: "follow"
-        });
-        const data = await res.json();
-        if (data && data.ok && data.orderNo) orderNo = data.orderNo;
+        result = await postOrder(items, f);
     } catch (err) {
-        orderNo = "";
+        result = null;
     }
-    const text = orderNo ? `رقم الأوردر: ${orderNo}\n` + orderMessageForItems(items, f) : orderMessageForItems(items, f);
-    const url = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(text)}`;
     btn.disabled = false;
     btn.textContent = label;
+    if (result && result.code) {
+        const phone = (f.phone || "").trim();
+        try { localStorage.setItem("ms_last", JSON.stringify({ phone: phone })); } catch (err) {}
+        if (state.view === "cart") { state.cart = []; saveCart(); }
+        state.saved = { code: result.code, phone: phone };
+        el("sheetTitle").textContent = "تم تسجيل الطلب";
+        el("sheetPrice").innerHTML = "";
+        el("sheetBody").innerHTML = savedStateHTML(result.code, phone);
+        el("sheet").scrollTop = 0;
+        return result.code;
+    }
     if (note) {
+        const fallback = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(orderMessageForItems(items, f))}`;
         note.hidden = false;
-        note.textContent = orderNo
-            ? `الأوردر اتسجل برقم ${orderNo}. ابعته على واتساب عشان نأكده.`
-            : "مقدرناش نسجّل الأوردر دلوقتي، ابعت الرسالة على واتساب وإحنا نسجّله.";
+        note.innerHTML = `معلش، <b>الأوردر ماتسجّلش</b> — حصلت مشكلة عندنا. جرّب تاني بعد شوية، أو ابعته على واتساب من <a href="${fallback}" target="_blank" rel="noreferrer">هنا</a> وإحنا نسجّله.`;
     }
-    if (orderNo) {
-        try { localStorage.setItem("ms_last", JSON.stringify({ phone: f.phone })); } catch (err) {}
-    }
-    if (win && !win.closed) win.location.href = url;
-    else window.open(url, "_blank");
-    return orderNo;
+    return "";
 }
 
 async function placeOrder() {
@@ -919,16 +966,7 @@ async function placeOrder() {
 async function placeCart() {
     const f = state.cartForm;
     if (!f || !state.cart.length) return;
-    const orderNo = await submitOrder(cartItems(), f, el("placeCart"), el("orderNote"));
-    if (orderNo) {
-        state.cart = [];
-        saveCart();
-        state.view = "orders";
-        state.orders = { phone: f.phone, data: null };
-        renderSheet();
-        const box = el("myOrdersList");
-        if (box) box.innerHTML = `<p class="hint">تم تسجيل الأوردر برقم <b>${esc(orderNo)}</b>. ابعته على واتساب عشان نأكده. تقدر تشوف أوردراتك من «أوردراتي».</p>`;
-    }
+    await submitOrder(cartItems(), f, el("placeCart"), el("orderNote"));
 }
 
 async function loadMyOrders() {
@@ -998,6 +1036,7 @@ document.addEventListener("input", e => {
 });
 
 document.addEventListener("click", e => {
+    if (e.target.id === "okDone") { closeSheet(); return; }
     if (e.target.id === "placeOrder") { placeOrder(); return; }
     if (e.target.id === "placeCart") { placeCart(); return; }
     if (e.target.id === "addToCart") { cartAdd(); return; }
